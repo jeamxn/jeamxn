@@ -60,4 +60,6 @@ test("Pages deploys only the verified static artifact and requires no service se
   assert.doesNotMatch(workflow, /secrets\.|AI_API_KEY|server:3000|auto.?enable/i);
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
+  // GitHub reports the Cloudflare-fronted custom domain as http://; public URLs must be https://.
+  assert.ok(workflow.includes("PAGES_BASE_URL/#http:\\/\\//https://}"));
 });
