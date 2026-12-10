@@ -30,9 +30,11 @@ jobs:
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        # The custom domain is served over HTTPS by Cloudflare, so GitHub reports
+        # base_url as http://. Canonical, OG and sitemap URLs must use https://.
         run: |
           printf 'JEAMXN_BASE_PATH=%s/\n' "$PAGES_BASE_PATH" >> "$GITHUB_ENV"
-          printf 'JEAMXN_SITE_URL=%s\n' "$PAGES_BASE_URL" >> "$GITHUB_ENV"
+          printf 'JEAMXN_SITE_URL=%s\n' "${PAGES_BASE_URL/#http:\/\//https://}" >> "$GITHUB_ENV"
       - run: pnpm install --frozen-lockfile
       - name: Build static HTML, assets and resume PDF
         run: pnpm build
